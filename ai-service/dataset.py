@@ -11,8 +11,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from features import local_hour
 
-UTC_OFFSET_HOURS = 4          # Armenia, no daylight saving time
 INTERVAL_SECONDS = 300        # one reading every 5 minutes
 STEPS_PER_DAY = 86400 // INTERVAL_SECONDS
 START_TS = 1796587200         # same timestamp as the team's example payload
@@ -38,12 +38,6 @@ class Profile:
     sensor_temp_spread: float = 1.5    # permanent per-sensor differences
     sensor_hum_spread: float = 4.0
     sensor_aqi_spread: float = 6.0
-
-
-def local_hour(ts) -> np.ndarray:
-    """Hour of day (0–24, fractional) in Armenian local time."""
-    ts = np.asarray(ts, dtype=np.int64)
-    return ((ts + UTC_OFFSET_HOURS * 3600) % 86400) / 3600.0
 
 
 def generate_normal(n_sensors: int = 10, days: int = 14, start_ts: int = START_TS,
