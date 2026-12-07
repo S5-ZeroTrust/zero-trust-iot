@@ -46,3 +46,11 @@ def test_wrong_type_rejected():
 
 def test_numeric_string_rejected():
     assert client.post("/predict", json={**VALID, "temperature": "24.5"}).status_code == 422
+
+def test_physically_invalid_reading_is_anomaly():
+    r = client.post("/predict", json={**VALID, "humidity": 120.0, "temperature": 75.0})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["is_anomaly"] is True
+    assert body["confidence"] == 0.0
+    assert len(body["reasons"]) == 2
